@@ -2,75 +2,137 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Traste · banda en 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Band · banda en 3D</title>
+<meta name="description" content="Digital Band: carga una canción y mira guitarra, bajo, batería y teclado tocarse en 3D, nota por nota.">
+<meta name="author" content="Vibarachokit (Ibar Araya) · Estudio Creativo Vibarachokit">
+<meta name="theme-color" content="#0b0714">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Digital Band">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: escenario de concierto de noche, preciso y con energía
-   IDEA: cada instrumento de la banda iluminado en un escenario, en formato vertical de reel
-   PICTURE: guitarra, bajo, batería o teclado en 3D con las notas encendiéndose al ritmo, notación arriba
-   COLOUR and TYPE: fondo violeta noche, un color por cuerda/pieza; Chakra Petch para rótulos, Barlow para texto
-   LAYOUT: escenario 9:16 a la izquierda, consola de control a la derecha; en móvil se apilan */
-:root{color-scheme:dark;--bg:#0b0714;--panel:#140e22;--line:#2a2140;--ink:#efeaf8;--mute:#a79cc0;--acc:#ff3b8d;--acc2:#2ec4ff}
-*{box-sizing:border-box;min-width:0}
+/* Digital Band · diseño neón (rosa/cian sobre violeta noche)
+   Creado por Vibarachokit (Ibar Araya) · Estudio Creativo Vibarachokit */
+:root{color-scheme:dark;--bg:#0b0714;--panel:#140e22;--line:#2a2140;--line2:#3b2e5a;--ink:#efeaf8;--mute:#a79cc0;--acc:#ff3b8d;--acc2:#2ec4ff;--vio:#7b2cff;
+  --glass:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(1200px 700px at 20% 0%,#24113d 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(900px 600px at 15% -5%,#3a1250 0%,transparent 60%),radial-gradient(900px 700px at 100% 100%,#0d2a4a 0%,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.lbl,button{font-family:"Chakra Petch",Barlow,sans-serif}
-.app{display:grid;grid-template-columns:auto minmax(300px,380px);gap:24px;justify-content:center;align-items:start;padding:20px max(3vw,14px)}
-.stage{position:relative;height:min(92vh,1000px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#07040d;box-shadow:0 30px 80px #0009,0 0 0 1px #ffffff12}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{display:grid;grid-template-columns:auto minmax(320px,400px);gap:24px;justify-content:center;align-items:start;padding:calc(20px + var(--safe-t)) max(3vw,14px) calc(20px + var(--safe-b))}
+
+/* ===== Escenario 9:16 ===== */
+.stage{position:relative;height:min(92vh,1000px);aspect-ratio:9/16;border-radius:24px;overflow:hidden;background:#07040d;
+  box-shadow:0 30px 80px #0009,0 0 0 1px #ffffff14,0 0 40px #ff3b8d22,0 0 70px #2ec4ff14}
+.stage::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;box-shadow:inset 0 0 0 1.5px #ff3b8d55,inset 0 0 0 3px #2ec4ff22}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tab{pointer-events:none}
 .flash{position:absolute;inset:0;background:#0a0614;opacity:0;pointer-events:none;transition:opacity .35s}
 .flash.on{opacity:1;transition:none}
-.brand{position:absolute;left:4%;bottom:7.5%;display:flex;align-items:center;gap:10px;pointer-events:none}
-.brand .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#7b2cff);display:grid;place-items:center;font:700 18px "Chakra Petch";box-shadow:0 0 20px #ff3b8d66}
+.brand{position:absolute;left:4%;right:4%;bottom:calc(4% + 30px);display:flex;align-items:center;gap:10px;pointer-events:none}
+.brand .logo{width:44px;height:44px;border-radius:12px;box-shadow:0 0 18px #ff3b8d66,0 0 0 1px #ffffff22}
 .brand b{display:block;font:700 18px/1.1 "Chakra Petch";letter-spacing:.02em;text-shadow:0 2px 8px #000}
-.brand small{display:block;color:#d9cff0;font-size:13px;text-shadow:0 2px 8px #000}
-.hud{position:absolute;right:4%;bottom:7.5%;text-align:right;font:600 13px "Chakra Petch";color:#d9cff0;text-shadow:0 2px 8px #000;pointer-events:none}
+.brand small{display:block;color:#d9cff0;font-size:13px;text-shadow:0 2px 8px #000;line-height:1.3}
+.brand small.wm{font:600 10px "Chakra Petch";letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;margin-top:2px}
+.hud{position:absolute;right:4%;bottom:calc(4% + 9px);text-align:right;font:600 13px "Chakra Petch";color:#d9cff0;text-shadow:0 2px 8px #000;pointer-events:none}
 .prog{position:absolute;left:4%;right:4%;bottom:4%;height:4px;border-radius:4px;background:#ffffff22;overflow:hidden;pointer-events:none}
-.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
-.loading{position:absolute;inset:0;display:grid;place-items:center;background:#07040dcc;font:600 15px "Chakra Petch";z-index:5}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 10px var(--acc)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:#07040de6;font:600 15px "Chakra Petch";z-index:5;text-align:center}
+.loading img{width:80%;max-width:360px;filter:drop-shadow(0 0 24px #ff3b8d55)}
 .loading[hidden]{display:none}
-.exit{position:absolute;top:12px;right:12px;z-index:6;display:none}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:16px}
-h1{margin:0;font-size:26px;line-height:1.05}
-h1 span{color:var(--acc)}
-.sub{margin:4px 0 0;color:var(--mute);font-size:15px}
-.inst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.inst button{display:grid;justify-items:center;gap:2px;padding:8px 2px;min-height:64px;font-size:13px}
-.inst svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.inst button.on{background:linear-gradient(160deg,#ff3b8d33,#7b2cff33);border-color:var(--acc);color:#fff}
-.inst button:disabled{opacity:.35;cursor:not-allowed}
-.drop{border:1.5px dashed #4a3a6e;border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:.2s}
-.drop:hover,.drop.over{border-color:var(--acc);background:#ff3b8d10}
-.drop b{display:block;font:600 15px "Chakra Petch"}
-.drop small{color:var(--mute);font-size:13px}
+.exit{position:absolute;top:calc(12px + var(--safe-t));right:12px;z-index:6;display:none}
+
+/* ===== Consola ===== */
+.panel{background:var(--glass),rgba(20,14,34,.88);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:16px;
+  box-shadow:0 20px 60px #0008,inset 0 1px 0 #ffffff10;backdrop-filter:blur(12px)}
+.head{display:grid;gap:6px}
+.logo-main{width:100%;height:auto;display:block;margin:-6px 0 0;filter:drop-shadow(0 6px 20px #ff3b8d40)}
+.sub{margin:0;color:var(--mute);font-size:15px}
+.inst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.inst button{display:grid;justify-items:center;gap:4px;padding:10px 2px;min-height:76px;font-size:13px;border-radius:16px}
+.inst svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px currentColor)}
+.inst button:nth-child(1){color:#ff7ab3}.inst button:nth-child(2){color:#5fd3ff}.inst button:nth-child(3){color:#c48bff}.inst button:nth-child(4){color:#7ff0d0}
+.inst button.on{background:linear-gradient(160deg,#ff3b8d33,#7b2cff33);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px #ff3b8d55}
+.inst button.on span,.inst button.on{text-shadow:0 0 10px currentColor}
+.inst button:disabled{opacity:.3;cursor:not-allowed}
+.drop{display:flex;align-items:center;gap:12px;border:1.5px dashed #5a4884;border-radius:18px;padding:12px 14px;cursor:pointer;transition:.2s;background:#ffffff05}
+.drop .ico{width:56px;height:56px;border-radius:14px;flex:none}
+.drop:hover,.drop.over{border-color:var(--acc);background:#ff3b8d12;box-shadow:0 0 24px #ff3b8d33}
+.drop b{display:block;font:700 16px "Chakra Petch"}
+.drop small{color:var(--mute);font-size:12.5px;line-height:1.35;display:block}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grp{display:grid;gap:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.lbl{font-size:13px;color:var(--mute);font-weight:500}
-button,select{font-size:15px;min-height:44px;border-radius:11px;border:1px solid var(--line);background:#1d1530;color:var(--ink);padding:0 14px;cursor:pointer}
-button:hover:not(:disabled),select:hover{border-color:#5a4884}
+.lbl{font-size:13px;color:var(--mute);font-weight:500;display:flex;align-items:center;gap:8px;letter-spacing:.03em}
+.lbl .li{width:26px;height:26px;border-radius:8px}
+button,select{font-size:15px;min-height:46px;border-radius:13px;border:1px solid var(--line2);background:var(--glass),#1b1330;color:var(--ink);padding:0 14px;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+button:hover:not(:disabled),select:hover{border-color:#7a62b0;box-shadow:0 0 14px #7b2cff33}
 button:focus-visible,select:focus-visible,input:focus-visible,.drop:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
-button.main{background:linear-gradient(135deg,var(--acc),#a02cff);border:0;font-weight:700;min-width:120px}
-.seg button.on,#loopBtn.on{border-color:var(--acc2);color:var(--acc2)}
+button.main{background:linear-gradient(135deg,var(--acc),#a02cff);border:0;font-weight:700;box-shadow:0 0 22px #ff3b8d66,inset 0 1px 0 #ffffff55}
+.withico{display:inline-flex;align-items:center;gap:10px}
+.withico img{width:30px;height:30px;border-radius:8px}
 select{width:100%}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .time{font:600 14px "Chakra Petch";color:var(--mute);display:flex;justify-content:space-between}
+
+/* Botones con ícono (mosaicos) */
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;min-height:84px;border-radius:18px;font-size:13px;font-weight:600}
+.tile img{width:46px;height:46px;border-radius:12px;transition:transform .2s}
+.tile:hover img{transform:scale(1.06)}
+.tile.on{border-color:var(--acc2);color:#fff;box-shadow:0 0 0 1px var(--acc2),0 0 20px #2ec4ff44;background:linear-gradient(160deg,#2ec4ff22,#7b2cff22)}
+.transport{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.transport .main{font-size:16px}
+.transport .main img{width:54px;height:54px}
+.transport .main.on{box-shadow:0 0 0 1px #fff6,0 0 28px #ff3b8d99}
+#loopBtn.on{border-color:var(--acc2);color:var(--acc2);box-shadow:0 0 0 1px var(--acc2),0 0 18px #2ec4ff44}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .seg button{padding:0 6px}
+.seg button.on{border-color:var(--acc2);color:var(--acc2);box-shadow:0 0 0 1px var(--acc2),0 0 16px #2ec4ff33}
+.seg.tiles3{grid-template-columns:repeat(3,1fr)}
+.seg.tiles2{grid-template-columns:repeat(2,1fr)}
+.seg .tile{min-height:78px;padding:6px 4px}
+.seg .tile img{width:40px;height:40px}
+.seg .tile.on{color:#fff}
 .note{font-size:13px;color:var(--mute);margin:0}
 .err{color:#ff8fa8;font-size:14px;margin:0}
-.keys{font-size:13px;color:var(--mute)}
-kbd{font:600 12px "Chakra Petch";border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.keys{font-size:13px;color:var(--mute);margin:0}
+kbd{font:600 12px "Chakra Petch";border:1px solid var(--line2);border-radius:5px;padding:1px 5px}
+
+/* Créditos */
+.credit{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--line);background:#ffffff06;color:var(--mute);font-size:12.5px;line-height:1.35}
+.credit img{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #ffffff14}
+.credit b{display:block;color:var(--ink);font:600 14px "Chakra Petch"}
+
+/* Modo reel */
 body.reel .panel{display:none}
-body.reel .app{padding:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
-body.reel .stage{height:100vh;border-radius:0;box-shadow:none}
+body.reel .app{padding:0;display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh}
+body.reel .stage{height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+body.reel .stage::after{display:none}
 body.reel .exit{display:block;opacity:.25}
 body.reel .exit:hover{opacity:1}
-@media(max-width:760px){.app{grid-template-columns:1fr;padding:10px}.stage{height:auto;width:100%;max-height:80vh;margin:auto}}
-@media(prefers-reduced-motion:reduce){.drop,.flash{transition:none}}
+
+/* ===== Celular ===== */
+@media(max-width:760px){
+  .app{grid-template-columns:1fr;padding:calc(8px + var(--safe-t)) 10px calc(16px + var(--safe-b));gap:12px}
+  .stage{height:auto;width:100%;max-height:74vh;max-height:74dvh;margin:auto;border-radius:20px}
+  .panel{padding:14px;border-radius:20px;gap:14px}
+  .logo-main{max-width:420px;margin:-4px auto 0}
+  .head{text-align:center}
+  .inst button{min-height:70px}
+  .tile img{width:40px;height:40px}
+  .transport .main img{width:46px;height:46px}
+  body.reel .stage{max-height:none;width:auto}
+}
+@media(prefers-reduced-motion:reduce){.drop,.flash,button,.tile img{transition:none}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.9.0/dist/alphaTab.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@tonejs/midi@2.0.28/build/Midi.js"></script>
@@ -82,16 +144,17 @@ body.reel .exit:hover{opacity:1}
     <canvas id="gl"></canvas>
     <canvas id="tab"></canvas>
     <div class="flash" id="flash"></div>
-    <div class="brand"><div class="logo">T</div><div><b id="songTitle">Neón</b><small id="songSub">Riff demo · Guitarra</small></div></div>
+    <div class="brand"><img class="logo" src="assets/icon-192.png" alt=""><div><b id="songTitle">Neón</b><small id="songSub">Riff demo · Guitarra</small><small class="wm">Digital Band · Vibarachokit</small></div></div>
     <div class="hud" id="hud">Compás 1 · 112 BPM</div>
     <div class="prog"><i id="progBar"></i></div>
-    <div class="loading" id="loading">Cargando motor 3D…</div>
+    <div class="loading" id="loading"><img src="assets/logo.webp" alt="Digital Band"><span>Cargando motor 3D…</span></div>
     <button class="exit" id="exitReel">Salir del modo reel</button>
   </div>
 
   <aside class="panel">
-    <div>
-      <h1>Traste <span>· banda en 3D</span></h1>
+    <div class="head">
+      <h1 class="sr">Digital Band · banda en 3D</h1>
+      <img class="logo-main" src="assets/logo.webp" alt="Digital Band" width="900" height="244">
       <p class="sub">Carga una canción y mira cada instrumento tocarse en 3D, nota por nota.</p>
     </div>
 
@@ -106,29 +169,30 @@ body.reel .exit:hover{opacity:1}
     </div>
 
     <label class="drop" id="drop" tabindex="0">
-      <b>Cargar canción</b>
-      <small>Guitar Pro (.gp .gp5 .gp4 .gp3 .gpx), MusicXML o MIDI · o arrástrala aquí</small>
+      <img class="ico" src="assets/ic/cargar.webp" alt="">
+      <span><b>Cargar canción</b>
+      <small>Guitar Pro (.gp .gp5 .gp4 .gp3 .gpx), MusicXML o MIDI · o arrástrala aquí</small></span>
       <input type="file" id="file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.gp7,.xml,.musicxml,.mxl,.mid,.midi" hidden>
     </label>
     <p class="err" id="err" hidden></p>
 
     <div class="grp">
-      <span class="lbl">Pista de este instrumento</span>
+      <span class="lbl"><img class="li" src="assets/ic/pista.webp" alt="">Pista de este instrumento</span>
       <select id="track"></select>
     </div>
 
     <div class="grp">
-      <div class="row">
-        <button class="main" id="play">▶ Tocar</button>
-        <button id="restart" title="Volver al inicio">⟲ Inicio</button>
-        <button id="loopBtn" title="Repetir una sección">Loop A–B</button>
+      <div class="transport">
+        <button class="tile main" id="play"><img src="assets/ic/tocar.webp" alt="" id="playIco"><span id="playLbl">Tocar</span></button>
+        <button class="tile" id="restart" title="Volver al inicio"><img src="assets/ic/inicio.webp" alt=""><span>Inicio</span></button>
+        <button class="tile" id="loopBtn" title="Repetir una sección"><img src="assets/ic/loop.webp" alt=""><span id="loopLbl">Loop A–B</span></button>
       </div>
       <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición">
       <div class="time"><span id="tNow">0:00</span><span id="loopInfo"></span><span id="tEnd">0:00</span></div>
     </div>
 
     <div class="grp">
-      <span class="lbl">Velocidad</span>
+      <span class="lbl"><img class="li" src="assets/ic/velocidad.webp" alt="">Velocidad</span>
       <div class="seg" id="speed">
         <button data-v="0.5">50%</button><button data-v="0.75">75%</button><button data-v="1" class="on">100%</button><button data-v="1.25">125%</button>
       </div>
@@ -136,23 +200,26 @@ body.reel .exit:hover{opacity:1}
 
     <div class="grp">
       <span class="lbl">Cámara</span>
-      <div class="seg" id="cam" style="grid-template-columns:repeat(3,1fr)">
-        <button data-v="follow" class="on">Seguir</button><button data-v="diag">Diagonal</button><button data-v="full">Completa</button>
+      <div class="seg tiles3" id="cam">
+        <button data-v="follow" class="on tile"><img src="assets/ic/seguir.webp" alt="">Seguir</button><button data-v="diag" class="tile"><img src="assets/ic/diagonal.webp" alt="">Diagonal</button><button data-v="full" class="tile"><img src="assets/ic/completa.webp" alt="">Completa</button>
       </div>
     </div>
 
-    <div class="two">
-      <div class="grp"><span class="lbl">Qué suena</span>
-        <select id="mix"><option value="band">Banda completa</option><option value="solo">Solo este instrumento</option><option value="mute">Nada (audio original)</option></select></div>
-      <div class="grp"><span class="lbl">Tono de guitarra</span>
-        <select id="tone"><option value="dist">Distorsión</option><option value="clean">Limpio</option></select></div>
+    <div class="grp">
+      <span class="lbl">Tono de guitarra</span>
+      <div class="seg tiles2" id="toneSeg">
+        <button data-v="dist" class="on tile"><img src="assets/ic/distorsion.webp" alt="">Distorsión</button><button data-v="clean" class="tile"><img src="assets/ic/limpio.webp" alt="">Limpio</button>
+      </div>
+      <select id="tone" hidden><option value="dist">Distorsión</option><option value="clean">Limpio</option></select>
     </div>
-    <div class="grp"><span class="lbl">Volumen</span><input type="range" id="vol" min="0" max="100" value="70" aria-label="Volumen"></div>
+    <div class="grp"><span class="lbl"><img class="li" src="assets/ic/silencio.webp" alt="">Qué suena</span>
+      <select id="mix"><option value="band">Banda completa</option><option value="solo">Solo este instrumento</option><option value="mute">Nada (audio original)</option></select></div>
+    <div class="grp"><span class="lbl"><img class="li" src="assets/ic/volumen.webp" alt="">Volumen</span><input type="range" id="vol" min="0" max="100" value="70" aria-label="Volumen"></div>
 
     <div class="grp">
       <span class="lbl">Audio original (opcional)</span>
       <div class="row">
-        <button id="audioBtn">Cargar MP3 / WAV</button>
+        <button id="audioBtn" class="withico"><img src="assets/ic/mp3.webp" alt="">Cargar MP3 / WAV</button>
         <span class="note" id="audioName">Ninguno</span>
         <input type="file" id="audioFile" accept="audio/*" hidden>
       </div>
@@ -163,10 +230,15 @@ body.reel .exit:hover{opacity:1}
     </div>
 
     <div class="row">
-      <button id="reelBtn" style="flex:1">Modo reel (pantalla vertical limpia)</button>
+      <button id="reelBtn" class="withico" style="flex:1"><img src="assets/ic/reel.webp" alt="">Modo reel (pantalla vertical limpia)</button>
     </div>
+    <div class="row" id="installRow" hidden>
+      <button id="installBtn" class="main" style="flex:1">📲 Instalar Digital Band</button>
+    </div>
+    <p class="note" id="iosHint" hidden>📲 Para instalarla en iPhone: toca <b>Compartir</b> y luego <b>“Agregar a inicio”</b>.</p>
     <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> instrumento · <kbd>Espacio</kbd> tocar/pausa · <kbd>←</kbd><kbd>→</kbd> ±5 s · <kbd>R</kbd> modo reel</p>
     <p class="note">La canción de inicio es una composición original de ejemplo con los cuatro instrumentos. Para grabar el reel usa la grabación de pantalla en modo reel.</p>
+    <div class="credit"><img src="assets/vb-badge.webp" alt="Logo Estudio Creativo Vibarachokit"><span>Creado por<b>Vibarachokit (Ibar Araya)</b>Estudio Creativo Vibarachokit</span></div>
   </aside>
 </div>
 
@@ -509,9 +581,10 @@ function play(){
   S.playing=true; S.songStart=S.songPos; S.ctxStart=actx.currentTime+0.08;
   resetPointers(S.songPos);
   if(backingEl){ backingEl.playbackRate=S.speed; syncBacking(true); backingEl.play().catch(()=>{}); }
-  $('play').textContent='❚❚ Pausa';
+  setPlayUI(true);
 }
-function pause(){ S.songPos=now(); S.playing=false; if(backingEl) backingEl.pause(); $('play').textContent='▶ Tocar'; }
+function pause(){ S.songPos=now(); S.playing=false; if(backingEl) backingEl.pause(); setPlayUI(false); }
+function setPlayUI(on){ $('playIco').src=on?'assets/ic/pausa.webp':'assets/ic/tocar.webp'; $('playLbl').textContent=on?'Pausa':'Tocar'; $('play').classList.toggle('on',on); }
 function syncBacking(force){
   if(!backingEl) return;
   const want=now()+S.offset;
@@ -744,7 +817,7 @@ function makeDrums(){
   { const grp=new THREE.Group(); grp.position.set(0,9.2,-4); g.add(grp);
     const sh=new THREE.Mesh(new THREE.CylinderGeometry(9,9,8,48,1,true),shell); sh.rotation.x=Math.PI/2; grp.add(sh);
     const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#0d0716'; x.fillRect(0,0,256,256);
-    x.strokeStyle='#ff3b8d'; x.lineWidth=10; x.beginPath(); x.arc(128,128,96,0,7); x.stroke(); x.fillStyle='#fff'; x.font='700 50px "Chakra Petch",sans-serif'; x.textAlign='center'; x.fillText('TRASTE',128,146);
+    x.strokeStyle='#ff3b8d'; x.lineWidth=10; x.beginPath(); x.arc(128,128,96,0,7); x.stroke(); x.fillStyle='#fff'; x.font='700 50px "Chakra Petch",sans-serif'; x.textAlign='center'; x.font='700 34px "Chakra Petch",sans-serif'; x.fillText('DIGITAL',128,124); x.fillText('BAND',128,162);
     const ft=new THREE.CanvasTexture(c); ft.colorSpace=THREE.SRGBColorSpace;
     const front=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshStandardMaterial({map:ft,roughness:0.5,emissive:'#ffffff',emissiveMap:ft,emissiveIntensity:0.35})); front.position.z=-4.05; front.rotation.y=Math.PI; grp.add(front);
     const back=new THREE.Mesh(new THREE.CircleGeometry(9,48),head); back.position.z=4.05; grp.add(back);
@@ -1016,7 +1089,7 @@ const tracksOf=k=>S.song?S.song.tracks.filter(tr=>tr.kind===k):[];
 function setSong(song){
   if(!song.tracks.length) throw new Error('El archivo no tiene pistas con notas.');
   if(S.playing) pause();
-  S.song=song; S.loopA=S.loopB=null; S.loopStage=0; $('loopBtn').classList.remove('on'); $('loopBtn').textContent='Loop A–B'; $('loopInfo').textContent='';
+  S.song=song; S.loopA=S.loopB=null; S.loopStage=0; $('loopBtn').classList.remove('on'); $('loopLbl').textContent='Loop A–B'; $('loopInfo').textContent='';
   for(const b of $('inst').children){ const n=tracksOf(b.dataset.v).length; b.disabled=!n; b.title=n?`${n} pista${n>1?'s':''}`:'Esta canción no tiene este instrumento'; }
   $('songTitle').textContent=song.title;
   const inst=tracksOf(S.inst).length?S.inst:['guitar','bass','drums','keys'].find(k=>tracksOf(k).length);
@@ -1068,12 +1141,13 @@ $('speed').addEventListener('click',e=>{ const b=e.target.closest('button'); if(
 $('cam').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.cam=b.dataset.v; for(const x of $('cam').children) x.classList.toggle('on',x===b); });
 $('mix').addEventListener('change',e=>{ S.mix=e.target.value; });
 $('tone').addEventListener('change',e=>{ ensureAudio(); setTone(e.target.value); });
+$('toneSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; for(const x of $('toneSeg').children) x.classList.toggle('on',x===b); const t=$('tone'); t.value=b.dataset.v; t.dispatchEvent(new Event('change')); });
 $('vol').addEventListener('input',setVol);
 $('loopBtn').addEventListener('click',()=>{
   const t=now(), btn=$('loopBtn'), info=$('loopInfo');
-  if(S.loopStage===0){ S.loopA=t; S.loopB=null; S.loopStage=1; btn.textContent='Marcar B'; btn.classList.add('on'); info.textContent='A '+fmt(t); }
-  else if(S.loopStage===1){ if(t<=S.loopA+0.3) return; S.loopB=t; S.loopStage=2; btn.textContent='Quitar loop'; info.textContent=`Loop ${fmt(S.loopA)}–${fmt(t)}`; seek(S.loopA); }
-  else { S.loopA=S.loopB=null; S.loopStage=0; btn.textContent='Loop A–B'; btn.classList.remove('on'); info.textContent=''; }
+  if(S.loopStage===0){ S.loopA=t; S.loopB=null; S.loopStage=1; $('loopLbl').textContent='Marcar B'; btn.classList.add('on'); info.textContent='A '+fmt(t); }
+  else if(S.loopStage===1){ if(t<=S.loopA+0.3) return; S.loopB=t; S.loopStage=2; $('loopLbl').textContent='Quitar loop'; info.textContent=`Loop ${fmt(S.loopA)}–${fmt(t)}`; seek(S.loopA); }
+  else { S.loopA=S.loopB=null; S.loopStage=0; $('loopLbl').textContent='Loop A–B'; btn.classList.remove('on'); info.textContent=''; }
 });
 function loadBacking(f){
   ensureAudio();
@@ -1105,9 +1179,24 @@ document.addEventListener('keydown',e=>{
 
 try{ setSong(buildDemo()); }catch(err){ console.error(err); showErr('No se pudo cargar la canción de ejemplo.'); }
 $('loading').hidden=true;
-window.__traste={S,seek,loadFile,setSong,setInstrument,fromMidi,loadScoreBytes};
+window.__dband={S,seek,loadFile,setSong,setInstrument,fromMidi,loadScoreBytes};
 frame();
 }
+</script>
+<script>
+/* Digital Band · instalación en el celular (PWA)
+   Creado por Vibarachokit (Ibar Araya) · Estudio Creativo Vibarachokit */
+(() => {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let evt = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); evt = e; document.getElementById('installRow').hidden = false; });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!evt) return; evt.prompt(); await evt.userChoice; evt = null; document.getElementById('installRow').hidden = true;
+  });
+  addEventListener('appinstalled', () => { document.getElementById('installRow').hidden = true; });
+  if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) document.getElementById('iosHint').hidden = false;
+})();
 </script>
 </body>
 </html>
