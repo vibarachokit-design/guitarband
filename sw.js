@@ -1,6 +1,6 @@
 // Digital Band · funciona sin conexión después de la primera visita
 // Creado por Vibarachokit (Ibar Araya) · Estudio Creativo Vibarachokit
-const CACHE = 'digital-band-v2';
+const CACHE = 'digital-band-v3';
 const CORE = ['./', 'index.html', 'manifest.json', 'assets/logo.webp', 'assets/icon-192.png', 'assets/icon-512.png',
   'assets/vb-badge.webp', 'assets/favicon.png',
   ...['cargar','pista','tocar','pausa','inicio','loop','velocidad','seguir','diagonal','completa','distorsion','limpio','silencio','volumen','mp3','reel'].map(n => `assets/ic/${n}.webp`)];
